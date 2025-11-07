@@ -1,4 +1,26 @@
 document.addEventListener('DOMContentLoaded', () => {
+  let form = document.getElementById('generation-form');
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    // console.log('[DEBUG] Form submission intercepted');は削除
+    const formData = new FormData(form);
+    // console.log(formData.get('message[prompt]'));を削除
+    const token = document.querySelector('meta[name="csrf-token"]').content;
+    form.reset();
+    sendPrompt(formData, token);
+  }
+
+  function sendPrompt(formData, token) {
+    fetch(form.action, {
+      method: 'POST',
+      headers:{
+        'Accept': 'application/json',
+        'X-CSRF-Token': token
+      },
+      body: formData
+    });
+  }
   // 各要素を取得
   let threadTitle = document.getElementById('thread-title');
   let chatContainer = document.getElementById('chat-container');
