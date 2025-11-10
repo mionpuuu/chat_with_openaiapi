@@ -4,14 +4,20 @@ require 'json'
 
 class MessagesController < ApplicationController
   def index
+    @messages = Message.all
     @message = Message.new
   end
 
   def create
     @message = Message.new(message_params)
-    binding.pry
-    response = openai_api_call(@message.prompt)
-    puts response
+    response_body = openai_api_call(@message.prompt)
+    @message.response = response_body['choices'][0]['message']['content']
+    @message.save
+
+    render json: {
+      prompt: @message.prompt,
+      response: @message.response
+    }
   end
 
   private

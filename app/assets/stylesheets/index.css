@@ -38,6 +38,10 @@ body {
     word-wrap: break-word;
 }
 
+.prompt-text, .response-text {
+    color: #333;  /* メッセージテキストの色 */
+}
+
 #messages-list {
     max-width: 800px;
     margin-left: auto;
