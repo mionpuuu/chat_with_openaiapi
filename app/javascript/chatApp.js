@@ -44,8 +44,10 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(response => response.json())
     .then(data => {
       displayResponse(data.response, targetElement);
-    });
+    })
+    .catch(error => handleAPIError(error, targetElement));
   }
+
   // 各要素を取得
   let threadTitle = document.getElementById('thread-title');
   let chatContainer = document.getElementById('chat-container');

@@ -10,14 +10,32 @@ class MessagesController < ApplicationController
 
   def create
     @message = Message.new(message_params)
-    response_body = openai_api_call(@message.prompt)
-    @message.response = response_body['choices'][0]['message']['content']
-    @message.save
-
-    render json: {
-      prompt: @message.prompt,
-      response: @message.response
-    }
+    
+    begin
+      response = openai_api_call(@message.prompt)
+      
+      # HTTPステータスコードが200番台（成功）かチェック
+      if response.is_a?(Net::HTTPSuccess)
+        response_body = JSON.parse(response.body)
+        @message.response = response_body['choices'][0]['message']['content']
+        
+        if @message.save
+          render json: { 
+            prompt: @message.prompt,
+            response: @message.response 
+          }
+        else
+          render json: { error: @message.errors.full_messages.join(', ') }, status: :unprocessable_entity
+        end
+      else
+        render json: { error: "APIリクエストが失敗しました (ステータス: #{response.code})" }, status: :unprocessable_entity
+      end
+    rescue JSON::ParserError => e
+      render json: { error: 'レスポンスの解析に失敗しました' }, status: :unprocessable_entity
+    rescue StandardError => e
+      Rails.logger.error("OpenAI API Error: #{e.message}")
+      render json: { error: 'APIリクエスト中にエラーが発生しました' }, status: :internal_server_error
+    end
   end
 
   private
@@ -32,7 +50,6 @@ class MessagesController < ApplicationController
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
     
-    # 開発環境でのみSSL検証を調整
     if Rails.env.development?
       http.verify_mode = OpenSSL::SSL::VERIFY_NONE
     end
@@ -46,7 +63,6 @@ class MessagesController < ApplicationController
       messages: [{ role: "user", content: prompt }]
     }.to_json
     
-    response = http.request(request)
-    JSON.parse(response.body)
+    http.request(request)  # Net::HTTPResponseオブジェクトを返す
   end
 end
