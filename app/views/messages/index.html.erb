@@ -1,3 +1,8 @@
+<div id="thread-controls">
+  <button id="new-thread-btn" class="thread-control-btn">+</button>
+  <button id="show-threads-btn" class="thread-control-btn">❏</button>
+</div> 
+
 <div id="chat-container">
   <div id="messages-list">
     <% if @messages.present? %>
@@ -17,9 +22,17 @@
   </div>
 </div>
 
-<%= form_with(model: @message, id: 'generation-form') do |form| %>
+<%= form_with(id: 'generation-form') do |form| %>
   <div class="textarea-with-submit-inside">
     <%= form.text_area :prompt, class: "rounded-corners" %>
     <%= form.submit '↑', class: "submit-within-textarea rounded-corners" %>
   </div>
 <% end %>
+
+<div id="threads-modal">
+  <div id="threads-modal-content">
+    <button id="close-threads-btn">&times;</button>
+    <h2 class="modal-title">スレッド一覧</h2>
+    <div id="threads-list"></div>
+  </div>
+</div>
